@@ -54,3 +54,16 @@ Following up on one of the remaining open items (gap #6, "should docs/operationa
 - Created one consolidated concept page `concepts/operational-sops.md` (not 9 separate pages — each source file is short and mostly restates existing RBAC boundaries per role; the page focuses on new workflow/escalation content: owner/admin event checklist stages, panitia escalation table, finance/support flows, content takedown ordering, volunteer scan-result table, and the incident runbook)
 - Notable finding: the incident runbook's first step for "WA/email failed" is "check notification log" — but `concepts/tj-api-notifications.md` already established no such persisted log exists in `tj-api` by design. Flagged this as a real operational gap (documented incident response assumes tooling that isn't built) rather than silently reconciling it
 - Updated `index.md` with new source and concept pages
+
+## [2026-07-31] query | Direct code review of tj-api waitlist implementation
+
+User asked whether backend code could be checked for edge cases/bugs beyond what the specs document. Read `internal/usecase/waitinglist/*.go`, `internal/repository/waitinglist/repository.go`, `internal/db/queries/waiting_list.sql`, `internal/usecase/ticket/register.go`, `internal/cron/ticket_expire.go`, `internal/cron/attendance_expiry.go` directly (not just the specs already ingested).
+
+Found two new, code-confirmed bugs not present anywhere in the ingested specs:
+- **BUG-6 (High):** `register.go` creates a `payments` row before the capacity-checked atomic ticket insert for paid sessions — two non-transactional writes. If the ticket insert loses a race for the last seat (`session_full`), the payment is never expired/cleaned up, unlike the equivalent path in `waitinglist/confirm.go` which does handle this correctly. Orphaned `PENDING` payments aren't touched by `payment_proof_cleanup` (only cleans CONFIRMED/REJECTED) — would show as phantom unpaid entries in Finance dashboards/Telegram digest indefinitely.
+- **BUG-7 (Medium):** `attendance_expiry.go` (H-2 confirmation-deadline cron) calls `Advance()` once per expired ticket with no per-session dedup, unlike `ticket_expire.go` (seat-lock cron) which explicitly dedupes via a map — same root scenario (batch expiry frees N seats for one session), same fix already exists elsewhere in the codebase, just not reused here. Can over-notify waitlisted users when only some of them will actually get a seat.
+
+User asked to write these into the actual project source (not just this wiki) so they can become GitHub issues:
+- Appended BUG-6 and BUG-7 to `terangjakarta-apps/features/waiting-list.md` (the live project repo, not `raw/`), following the file's existing BUG-N format exactly — summary, severity, steps to reproduce, expected/actual, root cause/scope, progress
+- Updated `concepts/known-bugs.md` in this wiki to add both to the Open table and extended "Pattern worth remembering" with two new patterns: non-transactional multi-step writes need compensating cleanup, and "once per X" logic must dedupe across a batch not just per item
+- Did not push this wiki's git repo or touch `raw/` (source snapshots stay immutable) — only the live `terangjakarta-apps` file and this wiki's `concepts/known-bugs.md` were changed
