@@ -2,7 +2,7 @@
 title: Feature Baseline (F-001 to F-026)
 type: concept
 tags: [features, mvp, terang-jakarta]
-updated: 2026-07-31
+updated: 2026-08-17
 sources: [../sources/2026-07-31-master-business-architecture.md]
 ---
 
@@ -82,6 +82,8 @@ Full LMS, full tahsin app, teacher/class/progress tahsin management, full subscr
 | R6 | Learning/Community Extension | Notes, speaker/MC directory, partner collaboration, TQC entry enhancement |
 
 This maps onto the R0–R7 delivery releases in [Technical Architecture](technical-architecture.md) and the phase plan in [Roadmap & Release Plan](roadmap-release-plan.md) — the naming differs slightly between docs (feature-baseline R1–R6 vs. delivery-plan R0–R7); no reconciliation was done in the source material, flagging as a minor inconsistency.
+
+The 2026-08-17 baseline update adds a third, priority-based framing (P0/P1/P2) alongside these release numberings — not a replacement, a different axis (implementation priority vs. delivery sequencing). P0: domain lock (Unit/Class/Run/Session + enrollment policy), guest-first public API, secure auth handoff, scoped RBAC, atomic inventory/idempotency, high-traffic waiting room, ticket/payment state consistency, secure online join, durable notification outbox, non-blocking scanner/exception tracker, secure export, sensitive-data redaction. P1: full Class-enrollment participant UX, mode switch, session-change impact, feedback/debrief, online-attendance reconciliation, hybrid readiness, activity center, consented recommendations. P2: deeper meeting-provider integration, partner/speaker portals, advanced recommendation, cross-unit insight, richer community portfolio.
 
 ## Open questions & recommended defaults (not yet locked)
 

@@ -2,7 +2,7 @@
 title: Technical Architecture, Data Model & Scaling Triggers
 type: concept
 tags: [architecture, backend, scaling, terang-jakarta]
-updated: 2026-07-31
+updated: 2026-08-17
 sources: [../sources/2026-07-31-master-business-architecture.md]
 ---
 
@@ -85,6 +85,38 @@ Year 1 safe operating range: ≤8 events/month, ≤500 avg participants/event, �
 
 No infrastructure is added ahead of its documented trigger — this is a hard technical quality-gate rule (see [Quality Gate](quality-gate.md)).
 
+## Global UI state model (2026-08-17)
+
+Every screen/component/flow is expected to consider the relevant subset of this state taxonomy — not all states apply to every surface:
+
+| Category | States |
+|---|---|
+| View/Data | `LOADING`, `EMPTY`, `SUCCESS`, `PARTIAL_SUCCESS` |
+| Access | `AUTH_REQUIRED`, `AUTH_EXPIRED`, `PERMISSION_DENIED` |
+| Input/Business | `VALIDATION_ERROR`, `BUSINESS_CONFLICT` |
+| Connectivity/Availability | `OFFLINE`, `RATE_LIMITED`, `STALE_DATA`, `DEGRADED_SERVICE` |
+| Processing/Recovery | `ASYNC_PROCESSING`, `SYNC_PENDING`, `OUTCOME_UNKNOWN` |
+| Lifecycle | `ARCHIVED_READ_ONLY` |
+| Failure | `SYSTEM_ERROR` |
+
+Notes: `BUSINESS_CONFLICT` is a presentation category, not a sufficient machine reason on its own — Backend must give a specific semantic reason (`SESSION_FULL`, `DUPLICATE_ACTIVE`, `REGISTRATION_CLOSED`, `PAYMENT_REQUIRED`, `WAITINGLIST_AVAILABLE`, etc.) and Frontend picks its CTA off that, not a generic error string. `OUTCOME_UNKNOWN` covers the case where a client can't confirm whether a mutation committed (e.g. a timeout after submit) — don't let the UI push a duplicate submission before reconciling canonical state. `SYSTEM_ERROR` must never be used to mask a known business state like `SESSION_FULL` or `AUTH_REQUIRED`.
+
+Every important failure/recovery/unknown-outcome screen is expected to answer: what happened, what's confirmed saved, what's not yet confirmed, next action, whether retry is safe, a case/request/correlation ID if relevant, and a support path.
+
+## High-traffic architecture outcome (3,000 participants)
+
+Target behaviors, not implementation prescriptions: public pages stay available; auth isn't the sole bottleneck; users can pre-login; queue token issues only after authentication; inventory (and seat, if assigned-seat is active) allocation is atomic with zero oversell; duplicate retries are idempotent; the queue is pausable/resumable; notification delivery is async after a durable intent is recorded; scanner/event-day traffic is isolated from heavy export/report jobs; an operational dashboard shows load/queue/allocation/payment/error-rate live. Go-live decisions require load-test evidence for an agreed concurrency target — not an estimate. This is the architectural context behind the "war tiket" registration flow — see [Registration, Queue & Capacity](registration-queue-and-capacity.md).
+
+## Analytics allowlist
+
+Tracked by phase: Guest/Promotion (page views, search-to-detail rate, detail-to-login CTA, share rate, source/campaign, login drop-off), Registration (queue admission, registration success, oversell count = 0, duplicate prevention, payment conversion, waitinglist promotion, avg. registration time), Event (attendance rate, provisional rate, scanner latency, case resolution time, verified online attendance, technical incidents), Post-event (feedback response, benefit rating, recurring participation, recap engagement, improvement actions completed).
+
+**Never sent to analytics:** payment proof, password, token, raw email/phone, ticket code, meeting URL.
+
+## Control planes
+
+Application control plane (actor/role/scope/business action) and infrastructure control plane (env/DB/server/secrets/deploy/backup/provider technical config) are kept separate — neither automatically grants privilege in the other. See [Actors & Roles](../entities/actors-roles.md).
+
 ## Monitoring & alerting thresholds
 
 API error >1% for 5min → critical/Telegram alert. API P95 >500ms for 10min → warning. CPU/memory >80% for 15min → warning. WA failed >5% → warning; >10% → critical (pause non-critical blast). Seat <10 → info alert to owner. Waitinglist >30 → warning (consider quota/session change).
@@ -95,3 +127,5 @@ API error >1% for 5min → critical/Telegram alert. API P95 >500ms for 10min →
 - [Quality Gate](quality-gate.md)
 - [Risk Register](risk-register.md) — R-015 through R-018 (technical/cost risk)
 - [Terang Jakarta Digital Platform](../entities/terang-jakarta-digital-platform.md)
+- [Payment Domain & Reconciliation](payment-domain-and-reconciliation.md) — provider webhook security, settlement state machine
+- [Registration, Queue & Capacity](registration-queue-and-capacity.md) — high-traffic queue mechanics

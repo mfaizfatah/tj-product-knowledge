@@ -47,3 +47,6 @@ Payment proof images live in R2 under `payments/`. A daily cron (`payment_proof_
 - [tj-api Ticketing & Session Lifecycle](tj-api-ticketing-lifecycle.md) — seat lock is what triggers `EXPIRED`
 - [Backend Implementation Status](backend-implementation-status.md) — earlier, less accurate read on payment verification
 - [Known Bugs](known-bugs.md) — proof link missing from Attended tab (fixed area of the same UI)
+- [Payment Domain & Reconciliation](payment-domain-and-reconciliation.md) — the Product-level target spec (methods, reconciliation cases, refund lifecycle, settlement); see its "Gap vs. current tj-api implementation" section for how far this diverges from what's actually built, including one direct contradiction over whether proof upload counts as verification
+- [tj-api Error Code Glossary](tj-api-error-codes.md) — every payment endpoint error code
+- [Document vs. Implementation — Structural Gaps](../comparisons/document-vs-implementation-structural-gaps.md) — full cross-domain gap table this page's payment row feeds into

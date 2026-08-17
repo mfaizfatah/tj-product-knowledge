@@ -29,9 +29,9 @@ This means a user can start with email/password and later "switch" to Google log
 
 ## Profile
 
-One profile per user (`user_profiles`, `user_id UNIQUE`), created automatically at registration, permanent (no soft delete — cascades on user delete). Split across two UI pages: `/my/profile` (Data Diri: name, phone, gender, DOB, occupation, bio, referral source) and `/my/profile/address` (Alamat Domisili: full Indonesian administrative address, cascading province→regency→district→village comboboxes backed by [Master Data](#master-data-not-yet-in-wiki)).
+One profile per user (`user_profiles`, `user_id UNIQUE`), created automatically at registration, permanent (no soft delete — cascades on user delete). Split across two UI pages: `/my/profile` (Data Diri: name, phone, gender, DOB, occupation, bio, referral source) and `/my/profile/address` (Alamat Domisili: full Indonesian administrative address, cascading province→regency→district→village comboboxes backed by [Master Data](tj-api-admin-ops.md#master-data)).
 
-`is_completed` is `true` only when **six** specific fields are all filled: `full_name`, `phone_number`, `gender`, `date_of_birth`, `occupation`, `regency_id`. Everything else (bio, photo, referral source, district/village/street) is optional and doesn't affect completeness — this is the actual precise definition of "basic profile" referenced in [Feature Baseline § Open questions](feature-baseline.md#open-questions--recommended-defaults), and it's richer than the master baseline's vague "basic only" language implied.
+`is_completed` is `true` only when **six** specific fields are all filled: `full_name`, `phone_number`, `gender`, `date_of_birth`, `occupation`, `regency_id`. Everything else (bio, photo, referral source, district/village/street) is optional and doesn't affect completeness — this is the actual precise definition of "basic profile" referenced in [Feature Baseline § Open questions](feature-baseline.md#open-questions--recommended-defaults-not-yet-locked), and it's richer than the master baseline's vague "basic only" language implied.
 
 Address name fields (`province_name`, `regency_name`, etc.) are denormalized into `user_profiles` alongside their IDs — backend auto-fills these from the master data DB on save, so `GET /profile` never needs a cross-database join at read time. Frontend only ever sends IDs.
 
@@ -48,10 +48,11 @@ D+2: admin triggers /admin/users/send-credentials
 User: logs in with the emailed password → forced to change password → must_change_password cleared
 ```
 
-Duplicate emails on import are silently skipped (`skipped_emails` in the response, not an HTTP error). This exists because community onboarding in practice starts from a Google Form, not self-serve signup — worth remembering when reasoning about "is login required" (yes, per the resolved [open question](feature-baseline.md#open-questions--recommended-defaults)), since this flow shows login is required but *account creation* doesn't have to be self-service.
+Duplicate emails on import are silently skipped (`skipped_emails` in the response, not an HTTP error). This exists because community onboarding in practice starts from a Google Form, not self-serve signup — worth remembering when reasoning about "is login required" (yes, per the resolved [open question](feature-baseline.md#open-questions--recommended-defaults-not-yet-locked)), since this flow shows login is required but *account creation* doesn't have to be self-service.
 
 ## Related
 
 - [Feature Baseline](feature-baseline.md) — resolved open questions this profile model informs
 - [Backend Implementation Status](backend-implementation-status.md)
 - [Master Data](tj-api-admin-ops.md#master-data) — region/occupation reference data backing the address form
+- [tj-api Error Code Glossary](tj-api-error-codes.md) — every auth/profile endpoint error code

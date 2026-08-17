@@ -2,13 +2,26 @@
 title: Actors & Roles
 type: entity
 tags: [rbac, roles, dashboards, terang-jakarta]
-updated: 2026-07-31
+updated: 2026-08-17
 sources: [../sources/2026-07-31-master-business-architecture.md]
 ---
 
 # Actors & Roles
 
 Catalog of every actor on the [Terang Jakarta Digital Platform](terang-jakarta-digital-platform.md), their scope, and the dashboard/queue they need to actually want to use the app. Full permission-level detail (what each role can/can't see) is in [RBAC & Privacy Rules](../concepts/rbac-privacy.md) (see [source](../sources/2026-07-31-master-business-architecture.md)).
+
+## Logical surfaces
+
+The app is organized into four logical surfaces — experience/security boundaries, not a requirement for 4 separate apps/deployments/domains/repos:
+
+| Surface | Who | Contains |
+|---|---|---|
+| **Public/Guest Experience** | No login | Home, About, Unit list/detail, Class landing, Session/Event list/detail, approved Recap & Highlights, FAQ/privacy/terms |
+| **Participant Application** | Logged in | Registration, queue/waiting room, waitinglist, payment, Tiket Saya, QR, online join, mode change, personal case (participant-side view of their own Exception/support case — see [Event Lifecycle § Exception Desk](../concepts/event-lifecycle.md#attendance-scanner-and-exception-desk)), feedback, history, profile/security |
+| **Operations/Admin Application** | Internal roles, scoped | Unit/Class/Session dashboards, participant/registration, payment review, attendance/scanner, exception desk, waitinglist, notification, rundown, content/recap, feedback, export/report, access/audit |
+| **Public Content & Campaign Surface** | Promotion/discovery | SEO landing, campaign URL/UTM, social preview, poster QR, public recap, speaker/partner sharing — never participant data, tickets, payment proof, raw meeting URLs, or internal notes |
+
+**Capability activation guard:** a role, menu, or profile concept being described in the baseline does not prove it's currently built/live — conditional/growth/future surfaces render only once the underlying capability (registry/contract/release gate) is actually activated.
 
 ## Access principles
 
@@ -20,22 +33,38 @@ Catalog of every actor on the [Terang Jakarta Digital Platform](terang-jakarta-d
 
 ## Actor catalog
 
-| Actor | Main responsibility | Scope |
-|---|---|---|
-| Super Admin | Recovery, system config, emergency access | All systems; break-glass only, not daily ops |
-| Owner / Program Owner | Event decisions, dashboard, growth, speaker/MC review | Own program/event |
-| Admin Event | Creates and manages events | Event operational dashboard |
-| Panitia / PIC Event | Event-day operations, scanner, waitinglist, issue handling | Assigned event |
-| Volunteer Scanner | Scan QR / manual code entry | Scanner only |
-| MC / Host | Rundown, cue, audience snapshot, curated Q&A, historical event context | Limited MC dashboard |
-| Speaker / Pembicara | Event brief, audience aggregate, questions, material, feedback | Speaker portal / magic link |
-| Participant / Peserta | Register, ticket, attend, notes, material, history | Own profile / OTP session |
-| Finance / Bendahara | Infaq/payment/refund/export | Finance data, not full PII |
-| Content / Media Admin | Materials, recap, documentation, public notes moderation | Content module |
-| Community Support / WA Admin | Help participants, failed tickets, FAQ, manual comms | Limited support dashboard |
-| Partner Community Admin | Future co-host/partner events | Limited to collaboration events |
-| DevOps Admin | Deployment, monitoring, backup, incidents | Technical only, no business data use |
-| Auditor / Read-Only Management | Oversight | Read-only audit/access log, no edit |
+Reconciled with the fuller 2026-08-17 actor/workspace table — the platform distinguishes actors down to the Unit/Class/Session level rather than one flat "Admin Event" role; the granularity below reflects the current baseline, though a given Unit may staff several of these scopes with the same person early on.
+
+| Actor | Main responsibility | Scope code | Notes |
+|---|---|---|---|
+| Super Admin | Global governance, user/access, cross-unit oversight, finance oversight, audit, incident control | `GLOBAL` | Recovery/break-glass, not daily ops; application role only — no automatic infra/secrets access |
+| Owner / Unit Owner | Program/portfolio decisions, demand & capacity, finance summary, team & access, risk/cases | `GLOBAL_OR_UNIT` | Same actor family as the old "Program Owner", now explicit at Unit granularity |
+| Unit Admin / TQC Admin | Unit setup, Class management, Session calendar, unit team/content, unit report | `UNIT` | New explicit layer between Owner and Class Admin |
+| Class Admin | Class overview, Run context, enrollment policy, Session management, enrollment/participant, materials, Class/Run report | `CLASS` | New explicit layer — owns the durable Class, not just one Session |
+| Session Admin / Admin Event | Session control center, schedule/venue/ticket offer/pricing/capacity, seat map, registration window/queue, waitinglist, payment overview, staff/gate, reschedule/cancel | `SESSION` | Same as the old "Admin Event", scope now explicitly one Session |
+| Panitia / PIC | Operational dashboard, participant lookup, registration/queue ops, attendance summary, venue/gate readiness, rundown, escalation | `SESSION` | Event-day operations |
+| Volunteer Scanner | Scanner, recent scans, device/sync status, exception handoff | `SESSION` | Scan only — cannot see full participant list, payment, notes, or export |
+| Exception Desk | Case queue, participant/ticket lookup, ticket/seat/mode exception, payment summary/handoff, duplicate-identity resolution | `SESSION` | New dedicated actor — routes payment/eligibility disputes without itself confirming payment |
+| Finance / Payment Admin | Manual payment review, provider payment monitor, settlement/reconciliation, refund/credit/adjustment, finance audit | `UNIT_CLASS_SESSION` | Not full raw participant export — reconciliation view |
+| Support / WA Admin | Participant search, ticket/payment support (read), account/auth support, notification support, case queue, refund intake | `UNIT_CLASS_SESSION` | Does **not** confirm payment |
+| Content / Media | Public content, Unit/Class/Session content, speaker/MC profile, recap/highlights, media consent, campaign/SEO, moderation | `UNIT_CLASS_SESSION` | |
+| MC / Host | Session brief, rundown, curated Q&A, announcements | `SESSION` | |
+| Speaker | My Sessions, brief, materials, profile/bio, curated Q&A, feedback aggregate | `SESSION` | |
+| Participant | Register, ticket, attend, notes, material, history | `OWN` | |
+| Partner Community | Collaboration workspace, approved assets, referral/campaign aggregate, assigned Session info | `EXPLICIT_COLLAB` | External, not TJ staff — self-service, gated to their explicit collaboration only; see the 5-stage rollout model in [Speaker & MC Directory § Community collaboration](../concepts/speaker-mc-directory.md#community-collaboration--staged-rollout) (currently early-stage, not the mature workspace yet) |
+| Auditor / Read-only Management | Audit log, access-change review, payment-decision audit, registration/ticket/seat audit, export audit | `GLOBAL_OR_SCOPED_READONLY` | Zero edit capability |
+| DevOps / Developer | Service health, queue/worker/outbox health, payment/online-provider health, deploy/release, secrets/env, DB/backup/restore, incident response | `INFRASTRUCTURE` | Infrastructure control plane — separate from the application control plane above; does not itself grant Finance/participant mutation rights |
+
+## Workspace principle
+
+- Participant workspace is fully separate from staff/admin workspace.
+- Menus appear based on capability + scope, but the Backend still enforces resource-level authorization independently — UI visibility is never itself the authorization boundary.
+- Exact routes/components are Frontend-owned; the semantic capability behind them isn't allowed to disappear.
+- Super Admin (application role) does **not** automatically get infrastructure secrets/DB/server/CI-CD access, and DevOps (infrastructure role) does **not** automatically get Finance or participant-mutation permission — application and infrastructure are separate control planes (see [Terang Jakarta Digital Platform](terang-jakarta-digital-platform.md)).
+
+**Private Notes guard:** Content/Media, Owner/Admin, Support, Finance, MC, Speaker, Partner, Auditor, Super Admin, and DevOps do **not** get routine access to participant Private Notes — publication only happens through explicit share/submission + consent + moderation, if that capability is activated. See [Notes Experience](../concepts/notes-experience.md).
+
+**Mandatory menu coverage:** every menu/screen/flow is expected to define — actor + scope, purpose, read/mutation actions, relevant state profile, semantic business/error codes, data boundary, recovery/idempotency rule, audit requirement (if sensitive), accessibility behavior, analytics allowlist, escalation owner, and acceptance/E2E test. A fuller actor/menu/state/exception matrix is referenced in the source (`docs/master/18-actor-menu-state-exception-catalog.md`, `docs/contracts/actor-menu-state-exception-registry.json`) but wasn't included in this ingest — flagged as a follow-up source if that level of detail becomes needed.
 
 ## Dashboard design principle
 

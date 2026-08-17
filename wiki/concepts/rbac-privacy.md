@@ -1,8 +1,8 @@
 ---
 title: RBAC & Privacy Rules
 type: concept
-tags: [rbac, privacy, security, terang-jakarta]
-updated: 2026-07-31
+tags: [rbac, privacy, security, governance, terang-jakarta]
+updated: 2026-08-17
 sources: [../sources/2026-07-31-master-business-architecture.md]
 ---
 
@@ -62,6 +62,58 @@ Rules: reminders are only for payment/seat-confirmation needs; WA numbers are ne
 | Audit log | ✅ program | ⚠️ limited | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 Full per-action matrix (30+ actions × 12 roles) lives only in the raw source — pull `raw/master-business-architecture/02-actor-role-access.md` §4.2 if a specific action's permission needs verifying.
+
+## Privacy principles
+
+- Collect only necessary data; progressive profiling over asking for everything upfront.
+- Account deletion/anonymization must still preserve mandatory financial/audit/anti-fraud retention — delete/anonymize what's no longer needed, but keep required records minimum-access and auditable rather than deleting them outright.
+- Explain purpose; restrict access by role/scope; never expose PII publicly.
+- No secrets or PII in logs, observability events, alerting channels, or incident notifications.
+- Any key/identifier embedded in a public or mobile client is **not** a confidential security boundary — provider/server secrets never go to the client; the Backend still does authentication/authorization, scope/resource validation, and rate/risk control regardless of what the client holds.
+
+## Sensitive-data boundary
+
+| Data | Default visibility |
+|---|---|
+| Public content | Guest/public, after publish/visibility gate |
+| Own participant profile/ticket/payment | Participant themself |
+| Scoped participant PII | Support/ops roles, minimum-necessary per scope |
+| Payment proof/provider transaction/refund | Finance, scoped; Support/Exception Desk get minimum summary only |
+| Raw meeting credential | Restricted Backend/provider config — never generic/public |
+| Audit evidence | Auditor/authorized management, read-only |
+| Provider/API secrets, DB/server/CI-CD/env | Infrastructure control plane / DevOps — not an application role |
+
+## Cross-repository ownership & development authority
+
+Product decisions, technical implementation, and UI implementation are deliberately owned by three different repositories, each with a scope the others can't override unilaterally:
+
+- **Docs/Product repo** owns canonical product decisions, actor journeys, business rules, the shared cross-repo feature contract (`features/*.md` — a shared contract, not a Backend implementation diary), the Contract ID/version/status registry, the Contract acceptance/sign-off registry, semantic state/error and role/scope baselines, SOPs, and risk/governance.
+- **Backend repo** owns exact technical implementation — schema/migrations, endpoints/OpenAPI, ADRs, authorization implementation, transaction/concurrency handling, queue/outbox reliability, security implementation, observability, tests, load-test evidence. Docs/Product can lock invariants, outcomes, security boundaries, and acceptance criteria, but can't dictate table names, endpoints, framework layers, or source structure unless that's already an accepted technical contract.
+- **Frontend repo** owns the design-system implementation, exact routes/screens/components, API client/types, state/rendering, responsive/accessibility implementation, analytics, and Frontend/E2E tests. It must consume the accepted OpenAPI and shared semantic state/error mapping — **UI visibility is never itself an authorization boundary**.
+
+**Governed change workflow** for anything behavior-changing (this is the actual gate, not a suggestion):
+
+```
+README.md
+→ DEVELOPMENT-SOURCE-OF-TRUTH.md
+→ docs/contracts/contract-registry.json
+→ docs/contracts/contract-acceptance-registry.json
+→ exact affected CTR version + registered primary features/*.md
+→ relevant canonical docs/master/
+→ applicable semantic catalogs/supplements
+→ Backend current-state audit + proposed technical representation
+→ Frontend consumer-impact review
+→ required Product + Backend + Frontend sign-off
+→ acceptance/sign-off evidence registered
+→ exact Contract version = ACCEPTED
+→ Backend final implementation/OpenAPI/tests
+→ Frontend final integration/tests
+→ QA/E2E/security/load/provider evidence
+→ immutable/pinned evidence
+→ release gate
+```
+
+Before a Contract reaches `ACCEPTED`, Backend/Frontend may audit, propose, prototype, or test — but must not quietly pick a disputed business rule as final behavior. If the product baseline, contract, OpenAPI, and actual implementation disagree, that's a gap/change record to be filed, not something one document resolves by itself. See [Quality Gate](quality-gate.md) for the full acceptance-summary checklist this feeds into.
 
 ## Access quality gate (pre-launch checklist)
 

@@ -45,3 +45,5 @@ Because participants now join via their ticket page, the registration notificati
 - [tj-api Ticketing & Session Lifecycle](tj-api-ticketing-lifecycle.md) — attendance confirmation gate (H-6/H-2), separate from this
 - [tj-api Notifications](tj-api-notifications.md) — v2 templates changed because of the join-link flow
 - [Known Bugs](known-bugs.md) — deprecated scanner-app popup still showing (BUG, low severity)
+- [tj-api Error Code Glossary](tj-api-error-codes.md) — every attendance/join endpoint error code
+- [Event Lifecycle § Attendance, scanner, and exception desk](event-lifecycle.md#attendance-scanner-and-exception-desk) — the Product-level target spec (ALLOW/ALLOW_WITH_WARNING/REVIEW_REQUIRED/DENY) this simpler QR_SCAN/MANUAL/LINK_CLICK model is a slice of

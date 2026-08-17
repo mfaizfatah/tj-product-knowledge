@@ -72,3 +72,5 @@ This entire mechanism is a far more detailed, already-shipped version of what [F
 - [tj-api Notifications](tj-api-notifications.md)
 - [Known Bugs](known-bugs.md)
 - [Backend Implementation Status](backend-implementation-status.md)
+- [tj-api Error Code Glossary](tj-api-error-codes.md) — every error code for the class/session/ticketing/waitlist endpoints described here
+- [Waitinglist Lifecycle](waitinglist-lifecycle.md), [Registration, Queue & Capacity](registration-queue-and-capacity.md) — the Product-level target spec this implementation is a simplified slice of

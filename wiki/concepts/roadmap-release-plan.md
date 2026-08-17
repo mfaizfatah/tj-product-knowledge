@@ -46,7 +46,7 @@ Release-level detail (R0–R7) is in [Technical Architecture](technical-architec
 | Domain/DNS/CDN | Public landing access | Cloudflare setup + monitoring |
 | Database stability | All modules | PostgreSQL + backup plan |
 | Scanner device/network | Event-day check-in | Manual override fallback |
-| TQC app readiness | TQC entry point | Link/embedded access until TQC app is ready |
+| TQC app readiness | TQC entry point | Link/embedded access until TQC app is ready — see current-state lock in [Terang Jakarta Digital Platform § TQC boundary](../entities/terang-jakarta-digital-platform.md#tqc-boundary) |
 
 ## Owner narrative (for decks)
 

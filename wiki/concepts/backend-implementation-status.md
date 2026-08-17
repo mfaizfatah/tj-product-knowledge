@@ -56,7 +56,7 @@ images         (r2_key, mime_type, is_public)
 
 ## Confirmed product decisions (resolved 2026-07-31)
 
-See [Feature Baseline § Open questions](feature-baseline.md#open-questions--recommended-defaults) for full detail. Payment optional, online attendance required, multi-session events supported, login required, basic profile (though actual implementation is richer than "basic"), WhatsApp mandatory — all confirmed and already matched by `tj-api`. TQC explicitly stays entry-point-only, not merged as a platform Unit — this was proposed and rejected, keeping [DEC-002/DEC-003](quality-gate.md) and [risk R-001](risk-register.md) unchanged.
+See [Feature Baseline § Open questions](feature-baseline.md#open-questions--recommended-defaults-not-yet-locked) for full detail. Payment optional, online attendance required, multi-session events supported, login required, basic profile (though actual implementation is richer than "basic"), WhatsApp mandatory — all confirmed and already matched by `tj-api`. TQC explicitly stays entry-point-only, not merged as a platform Unit — this was proposed and rejected, keeping [DEC-002/DEC-003](quality-gate.md) and [risk R-001](risk-register.md) unchanged.
 
 ## Structural gap to flag for planning
 
@@ -71,3 +71,4 @@ Adding a Unit/Program table (needed for the full 3-level hierarchy, and potentia
 - [tj-api Ticketing & Session Lifecycle](tj-api-ticketing-lifecycle.md), [tj-api Attendance](tj-api-attendance.md), [tj-api Payment](tj-api-payment.md), [tj-api Auth & Profile](tj-api-auth-profile.md), [tj-api Notifications](tj-api-notifications.md), [tj-api Admin Operations](tj-api-admin-ops.md) — detailed pages behind this summary
 - [Known Bugs](known-bugs.md)
 - [Talent Mapping (Elevathon)](talent-mapping-elevathon.md)
+- [Document vs. Implementation — Structural Gaps](../comparisons/document-vs-implementation-structural-gaps.md) — the 2026-08-17 update's deeper structural comparison against the full-parity baseline (role model, ticket/payment state depth, seat/venue, Class enrollment policy)
